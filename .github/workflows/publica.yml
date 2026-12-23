@@ -1,0 +1,36 @@
+name: Publicar a las 10
+on:
+  schedule: # 9:07 a 11:07 en Guadalajara; el primero espera a las 10:00, los demas son respaldo
+    - cron: '7 15 23 12 *'
+    - cron: '37 15 23 12 *'
+    - cron: '7 16 23 12 *'
+    - cron: '7 17 23 12 *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: publica
+jobs:
+  publica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EVENTO: ${{ github.event_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Publica la rama proxima
+        run: |
+          set -e
+          pages() { gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"; }
+          if [ "$EVENTO" = workflow_dispatch ]; then
+            echo "Ensayo: no mueve main"; git push --dry-run origin HEAD:main; pages; exit 0
+          fi
+          [ "$(date -u +%Y)" = 2026 ] || exit 0
+          s=$(( $(date -u -d '2026-12-23 16:00:00' +%s) - $(date -u +%s) ))
+          [ "$s" -gt 0 ] && sleep "$s"
+          git fetch origin main proxima
+          if git merge-base --is-ancestor origin/proxima origin/main; then echo "Ya estaba"; exit 0; fi
+          git push origin origin/proxima:refs/heads/main
+          pages
