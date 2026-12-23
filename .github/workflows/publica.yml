@@ -25,12 +25,16 @@ jobs:
           set -e
           pages() { gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"; }
           if [ "$EVENTO" = workflow_dispatch ]; then
-            echo "Ensayo: no mueve main"; git push --dry-run origin HEAD:main; pages; exit 0
+            echo "Ensayo: no mueve main"; git fetch origin proxima; git push origin origin/proxima:refs/heads/ensayo; git push origin --delete ensayo; pages; exit 0
           fi
           [ "$(date -u +%Y)" = 2026 ] || exit 0
           s=$(( $(date -u -d '2026-12-23 16:00:00' +%s) - $(date -u +%s) ))
           [ "$s" -gt 0 ] && sleep "$s"
           git fetch origin main proxima
-          if git merge-base --is-ancestor origin/proxima origin/main; then echo "Ya estaba"; exit 0; fi
-          git push origin origin/proxima:refs/heads/main
+          if git merge-base --is-ancestor origin/proxima origin/main; then echo "Ya estaba"; else git push origin origin/proxima:refs/heads/main; fi
+          v=$(git show origin/proxima:index.html | grep -o 'app.js?v=[0-9]*')
+          vivo() { curl -fs "https://vonoaweb.github.io/casa-granada-demo/?r=$RANDOM" | grep -qF "$v" && curl -fs -o /dev/null "https://vonoaweb.github.io/casa-granada-demo/formulario/?r=$RANDOM"; }
+          if vivo; then echo "En linea: $v"; exit 0; fi
           pages
+          for i in $(seq 40); do sleep 15; if vivo; then echo "En linea: $v"; exit 0; fi; done
+          echo "No quedo en linea"; exit 1
