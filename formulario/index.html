@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>Preguntas para el sistema de Casa Granada</title>
+<meta property="og:title" content="Preguntas para el sistema de Casa Granada">
+<meta property="og:description" content="Hecho por Vonoa.">
+<link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#222;--mut:#6D6D66;--soft:#F3F3EE;--line:#E3E3DB;--gr:#A32135}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:#fff;font-size:16px;line-height:1.5}
+.w{max-width:720px;margin:0 auto;padding:34px 20px 80px}
+img{height:92px;display:block;margin-bottom:26px}
+h1{font-size:36px;letter-spacing:-.035em;line-height:1.12;margin-bottom:10px}
+.mut{color:var(--mut)}
+section{border-top:1px solid var(--line);padding-top:26px;margin-top:34px}
+h2{font-size:23px;letter-spacing:-.02em;margin-bottom:4px}
+fieldset,.q{border:0;margin-top:22px}
+legend,.q label{font-weight:700;display:block;margin-bottom:8px;padding:0}
+.q small,fieldset small{display:block;color:var(--mut);font-size:14px;margin:-6px 0 8px;font-weight:500}
+input[type=text],input[type=tel],textarea{font:inherit;color:inherit;width:100%;border:0;border-radius:14px;background:var(--soft);padding:13px 16px;min-height:50px;outline:0}
+textarea{min-height:92px;resize:vertical;display:block}
+input:focus,textarea:focus{box-shadow:inset 0 0 0 2px var(--ink)}
+.ops{display:flex;flex-wrap:wrap;gap:8px}
+.ops label{position:relative;cursor:pointer}
+.ops input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.ops span{display:block;border-radius:22px;padding:11px 18px;background:var(--soft);font-weight:600;font-size:15px}
+.ops label:hover span{background:var(--line)}
+.ops input:checked+span{background:var(--ink);color:#fff}
+.ops input:focus-visible+span{outline:2px solid var(--gr);outline-offset:2px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:99px;min-height:54px;padding:14px 28px;background:var(--gr);color:#fff;cursor:pointer;width:100%;margin-top:34px;text-decoration:none;display:block;text-align:center}
+.btn:hover{background:#8A1A2B}.btn:disabled{opacity:.5}.btn.k{background:var(--ink)}
+#msg{margin-top:16px;font-weight:600}
+@media(max-width:600px){h1{font-size:29px}.w{padding-top:24px}img{height:76px}}
+</style>
+</head>
+<body><div class="w" id="w">
+<img src="../logo.png" alt="Casa Granada">
+<h1>Preguntas para armar tu sistema</h1>
+<p class="mut">Casi todo se contesta tocando una opción. Si no sabes algo, déjalo en blanco. Tus respuestas se guardan en este dispositivo mientras las llenas.</p>
+<form id="f" novalidate></form>
+<p id="msg" role="status"></p>
+</div>
+<script>
+const WA = '5215644645574', KEY3 = 'd020189e-7d19-48ea-a42f-d911acc2ff72', K = 'casa_granada_formulario';
+// [clave, pregunta, opciones (arreglo = una, {m:[...]} = varias, null = texto corto, 'l' = texto largo), ayuda]
+const S = [
+ ['Tu inventario', [
+  ['excel', '¿Cuántas piezas tienes hoy en tu Excel?', null, '', 'Unas 1,500'],
+  ['faltan', '¿Cuántas te faltan por inventariar?', ['Menos de 200', '200 a 500', '500 a 1,000', 'Más de 1,000', 'No sé']],
+  ['nuevas', '¿Cuántas piezas compras al mes?', ['Menos de 10', '10 a 30', '30 a 100', 'Más de 100']],
+  ['hojas', '¿Cómo está tu Excel?', ['Todo en una hoja', 'Una hoja por categoría', 'Varios archivos']],
+  ['categorias', '¿Qué categorías usas?', 'l', 'Puertas, bancas, pilas… como tú les dices.'],
+  ['clave', '¿Cómo son tus claves?', null, 'Por ejemplo PU-00524. ¿Alguna se repite?'],
+  ['tamano', '¿Desde qué medida una puerta es grande para ti?', null, 'Y si usas chica o mediana, también.']]],
+ ['Tus fotos', [
+  ['foto_donde', '¿Dónde las tienes?', {m: ['Computadora', 'Celular', 'Google Drive', 'iCloud', 'Disco externo']}],
+  ['foto_nombre', '¿Cómo se llaman los archivos?', ['Con la clave de la pieza', 'Una carpeta por pieza', 'Como salen de la cámara', 'De todo un poco']],
+  ['foto_n', '¿Cuántas fotos tiene cada pieza?', ['1', '2 o 3', '4 a 6', 'Más de 6']],
+  ['foto_gb', '¿Cuánto pesa la carpeta de fotos?', null, 'Si lo sabes, en GB.']]],
+ ['Materia prima', [
+  ['mp_n', '¿Cuántas piezas son materia prima?', null],
+  ['mp_usos', '¿Para qué usos las separas?', 'l', 'Banca, cubierta, silla…'],
+  ['mp_union', 'Cuando varias maderas se vuelven una pieza, ¿quieres que se sume lo que costó cada una?', ['Sí', 'No', 'Me da igual']]]],
+ ['Cotizaciones', [
+  ['cot_datos', '¿Qué debe llevar una cotización?', {m: ['Foto', 'Clave', 'Medidas', 'Material y época', 'Precio', 'Total', 'IVA', 'Envío', 'Vigencia', 'Datos para pagar']}],
+  ['cot_pag', '¿Cuántas piezas por hoja?', ['1', '2 o 3', '5', 'Las que quepan']],
+  ['cot_moneda', '¿En qué moneda cotizas?', {m: ['Pesos', 'Dólares']}],
+  ['cot_dec', '¿Los decoradores tienen otro precio?', ['No, el mismo', 'Sí, un descuento fijo', 'Depende del cliente']]]],
+ ['El catálogo de tus clientes', [
+  ['cat_precio', '¿Quieres que vean precios?', ['Sí', 'No, que pregunten', 'Solo los decoradores']],
+  ['cat_clave', '¿Cómo entran?', ['Una clave para todos', 'Una clave por cliente', 'Abierto, sin clave']],
+  ['cat_apartadas', '¿Qué pasa con las piezas apartadas?', ['No se ven', 'Se ven como apartadas']],
+  ['cat_idioma', '¿En qué idioma?', ['Español', 'Español e inglés']],
+  ['cat_wa', '¿A qué WhatsApp llegan los pedidos y las citas?', 'tel']]],
+ ['Quién lo usa', [
+  ['gente', '¿Cuántas personas van a entrar?', ['Solo yo', '2', '3 a 5', 'Más de 5']],
+  ['costos', '¿Quién puede ver cuánto te costó cada pieza?', ['Solo yo', 'Todos los que entren', 'Algunas personas']],
+  ['equipo', '¿Desde dónde lo vas a usar?', {m: ['Computadora Windows', 'Mac', 'iPhone', 'Android', 'Tableta']}],
+  ['senal', '¿Hay buen internet en la bodega?', ['Sí', 'A veces', 'No']]]],
+ ['Para empezar', [
+  ['dominio', '¿Qué hacemos con casagranada.mx y Shopify?', ['Usar el dominio y dejar Shopify', 'Seguir con Shopify', 'No sé, aconséjame']],
+  ['primero', '¿Qué te urge más?', {m: ['Cotizar rápido', 'Catálogo para clientes', 'Encontrar piezas', 'Registrar ventas', 'Inventariar lo que falta', 'Etiquetas con QR']}, 'Escoge hasta tres.'],
+  ['cuando', '¿Para cuándo te gustaría tenerlo?', null],
+  ['extra', '¿Algo más que te quite tiempo hoy?', 'l'],
+  ['nombre', 'Tu nombre', null, '', 'Hugo'],
+  ['tel', 'Tu WhatsApp', 'tel']]]
+];
+const f = document.getElementById('f'), msg = document.getElementById('msg'), T = S.flatMap(s => s[1]);
+f.innerHTML = S.map(([t, qs]) => `<section><h2>${t}</h2>${qs.map(([k, q, o, a, v]) => { const ay = a ? `<small id="a-${k}">${a}</small>` : '', d = a ? `aria-describedby="a-${k}"` : '';
+  if (Array.isArray(o) || o?.m) return `<fieldset ${d}><legend>${q}</legend>${ay}<div class="ops">${(o.m || o).map(x => `<label><input type="${o.m ? 'checkbox' : 'radio'}" name="${k}" value="${x}"><span>${x}</span></label>`).join('')}</div></fieldset>`;
+  return `<div class="q"><label for="${k}">${q}</label>${ay}${o === 'l' ? `<textarea id="${k}" name="${k}" ${d}></textarea>` : `<input type="${o === 'tel' ? 'tel' : 'text'}" id="${k}" name="${k}" value="${v || ''}" ${d}>`}</div>`; }).join('')}</section>`).join('') + '<button class="btn" id="env">Enviar respuestas</button>';
+const val = k => { const e = [...f.querySelectorAll(`[name="${k}"]`)]; return /radio|checkbox/.test(e[0].type) ? e.filter(x => x.checked).map(x => x.value).join(', ') : e[0].value.trim(); };
+try { const g = JSON.parse(localStorage.getItem(K) || '{}'); Object.entries(g).forEach(([k, v]) => f.querySelectorAll(`[name="${k}"]`).forEach(e => { if (/radio|checkbox/.test(e.type)) e.checked = e.type === 'radio' ? v === e.value : v.split(', ').includes(e.value); else e.value = v; })); } catch (e) {}
+f.addEventListener('input', e => {
+  if (e.target.name === 'primero' && f.querySelectorAll('[name=primero]:checked').length > 3) e.target.checked = false;
+  try { localStorage.setItem(K, JSON.stringify(Object.fromEntries(T.map(([k]) => [k, val(k)])))); } catch (x) {}
+});
+const resumen = () => 'CASA GRANADA · Respuestas para el sistema\n' + S.map(([t, qs]) => { const l = qs.filter(([k]) => val(k)).map(([k, q]) => `${q}\n→ ${val(k)}`); return l.length ? `\n${t.toUpperCase()}\n${l.join('\n')}` : ''; }).filter(Boolean).join('\n');
+const liga = () => `https://wa.me/${WA}?text=${encodeURIComponent(resumen())}`;
+f.addEventListener('submit', async e => {
+  e.preventDefault(); const b = document.getElementById('env');
+  if (!T.some(([k, , , , v]) => val(k) && val(k) !== v)) { msg.textContent = 'Contesta al menos una pregunta antes de enviar.'; return; }
+  b.disabled = true; b.textContent = 'Enviando…'; msg.textContent = '';
+  const d = new FormData(); d.append('access_key', KEY3); d.append('subject', 'Formulario del sistema · Casa Granada'); d.append('from_name', 'Formulario Casa Granada'); d.append('name', val('nombre') || 'Casa Granada'); d.append('message', resumen());
+  try {
+    const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {Accept: 'application/json'}, body: d}), j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.success) throw new Error(j.message || r.status);
+    document.getElementById('w').innerHTML = `<img src="../logo.png" alt="Casa Granada"><h1>Gracias, ya nos llegó</h1><p class="mut">Para dejar tu sistema con tus piezas, mándanos por WhatsApp una copia de tu Excel, unas 10 fotos y una cotización que ya hayas hecho.</p><a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent('Hola Fernando, ya contesté el formulario de Casa Granada. Te mando mi Excel, unas fotos y una cotización.')}">Mandar mis archivos por WhatsApp</a>`;
+    scrollTo(0, 0);
+  } catch (x) {
+    b.disabled = false; b.textContent = 'Intentar otra vez'; msg.innerHTML = 'No se pudo enviar, pero no perdiste nada. Mándalo por WhatsApp y nos llega igual.<a class="btn k" id="wa" target="_blank" rel="noopener">Mandar por WhatsApp</a>'; document.getElementById('wa').href = liga();
+  }
+});
+</script>
+</body>
+</html>
